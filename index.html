@@ -48,6 +48,9 @@ button{border-radius:14px;box-shadow:0 2px 0 var(--line);font-weight:600}
 button:active{transform:translateY(2px);box-shadow:none}
 .tabs button{display:grid;gap:2px;padding:10px}.tabs i{font:normal 26px/1.1 sans-serif}
 .tabs button:last-child:nth-child(odd){grid-column:1/-1}
+.ayer{background:#fff3c4;border:3px solid #111;border-radius:4px;padding:8px 12px}
+.ayer summary{font:700 18px var(--disp,inherit);cursor:pointer;padding:4px 0}
+.ayer ul{margin:6px 0 2px;padding-left:20px}
 button.on{box-shadow:0 3px 0 #f26d5b}
 .bar{height:14px;border-radius:9px}.bar i{background:linear-gradient(90deg,#f26d5b,#ffb347);border-radius:9px;transition:width .3s}
 .slot,.parts button{border-radius:16px}.slot h3{background:var(--acc);color:var(--on)}.slot.late h3{color:var(--on)}
@@ -166,7 +169,17 @@ let view='t',sel={},edit=false,open=null,db=null,day='',unsub=null,msg='Cargando
 const TURNOS=[['t','Mise en place','🔪'],['p','Pescados','🐟'],['d','Descongelación','🧊']];
 // lista de descongelación: se añade una sola vez a la lista guardada (si luego se borra algo, no vuelve)
 const DESCONG=[['Horno','Baos','2 cajas'],['Horno','Brioche','1 caja'],['Horno','Secreto ibérico','2 bolsas'],['Horno','Costillas','30 bolsas'],['Horno','Hamburguesas','8 unidades'],['Horno','Pan de hamburguesa en partida','4/6 unidades'],['Horno','Salmón porción','5/6 (1 paquete)'],['Freidora','Croquetas','4 cajas'],['Freidora','Pollo empanado','3 cajas'],['Freidora','Entraña deshilachada','4 bolsas'],['Freidora','Entraña a baja temperatura (no sacar viernes ni sábados)','4 bolsas'],['Frío','Aguacate','2 bolsas'],['Frío','Salmón','6 unidades'],['Frío','Foie','2 unidades'],['Sushi','Atún','6/8 lomos'],['Sushi','Anguila','2 bolsas'],['Sushi','Lubina','10 unidades'],['Sushi','Tobiko','2 paquetes']];
-function addDescong(){if(plan.desc)return;DESCONG.forEach(([zona,name,qty],i)=>{const id='dsc'+i;if(!plan.tasks.some(t=>t.id===id))plan.tasks.push({id,turno:'d',zona,name,qty})});plan.desc=1;savePlan()}
+function addDescong(){let ch=false;
+ if(!plan.desc){DESCONG.forEach(([zona,name,qty],i)=>{const id='dsc'+i;if(!plan.tasks.some(t=>t.id===id))plan.tasks.push({id,turno:'d',zona,name,qty})});plan.desc=1;ch=true}
+ // la entraña a baja temperatura no sale los viernes (5) ni sábados (6)
+ if(!plan.desc2){const t=plan.tasks.find(t=>t.id==='dsc10');if(t)t.nodias=[5,6];plan.desc2=1;ch=true}
+ if(ch)savePlan()}
+// día de la semana (0 domingo … 6 sábado) de una fecha AAAA-MM-DD, y la fecha de ayer
+const diaSem=k=>new Date(k+'T12:00:00Z').getUTCDay();
+const ayerKey=()=>new Date(Date.parse(key()+'T12:00:00Z')-864e5).toISOString().slice(0,10);
+const activa=(t,k=key())=>!(t.nodias||[]).includes(diaSem(k));
+// lo que quedó sin hacer ayer (solo si ayer se usó la app)
+function quedoAyer(ts){const a=ayer||{},k=ayerKey();if(!a.done||!Object.values(a.done).some(Boolean))return[];return ts.filter(t=>activa(t,k)&&!a.skip?.[t.id]&&!a.done[t.id])}
 const EXTRA=[['n','📝 Notas'],['r','📋 Resumen']];
 const $=id=>document.getElementById(id);
 // el día de trabajo cambia a las 05:00, para no borrar las casillas a mitad de un cierre
@@ -239,13 +252,15 @@ function quien(){
 }
 function delBtnUser(u){const b=delBtn(()=>{usuarios.items=usuarios.items.filter(y=>y.id!==u.id);save('app/usuarios',usuarios);yo='';local.set('usuario','');render()});b.textContent='Borrar mi usuario';return b}
 function checklist(v){
- const mine=plan.tasks.filter(t=>t.turno===view);
+ const all=plan.tasks.filter(t=>t.turno===view),mine=edit?all:all.filter(t=>activa(t));
  if(edit){
   v.append(h('p',{className:'mut',textContent:'La cantidad de aquí es la habitual. La de un día concreto se cambia con el botón ⋯.'}));
   mine.forEach(t=>v.append(h('div',{className:'row'},field('Producción',t.name,x=>setT(t.id,'name',x),true,'n'+t.id),field('Apartado',t.zona,x=>setT(t.id,'zona',x),false,'z'+t.id),field('Cantidad habitual',t.qty,x=>setT(t.id,'qty',x),false,'h'+t.id),delBtn(()=>{plan.tasks=plan.tasks.filter(y=>y.id!==t.id);savePlan();render()}))));
   v.append(btn('Añadir producción',()=>{plan.tasks.push({id:uid(),turno:view,zona:mine.at(-1)?.zona||'',name:'',qty:''});savePlan();render()}));return;
  }
  v.append(quien());
+ const qa=quedoAyer(all);
+ if(qa.length){const id='ayer'+view,d=h('details',{className:'row ayer',open:open===id},h('summary',{textContent:'⏳ Ayer quedó sin hacer: '+qa.length}),h('ul',{},...qa.map(t=>h('li',{textContent:zn(apartado(t))+' · '+t.name}))));d.ontoggle=()=>{if(d.open)open=id;else if(open===id)open=null};v.append(d)}
  if(notas.items.length)v.append(btn('📝 Hay '+notas.items.length+(notas.items.length>1?' notas':' nota')+' · ver',()=>{view='n';render()}));
  const real=counted(mine),n=real.filter(isDone).length;
  v.append(h('p',{className:'mut',textContent:n+' de '+real.length+' hechas'}),h('div',{className:'bar'},h('i',{style:'width:'+(real.length?n/real.length*100:0)+'%'})));
@@ -290,7 +305,7 @@ function resumen(v){
  v.append(h('h2',{textContent:'Qué queda sin hacer'}));
  let text='Pendiente '+$('fecha').textContent+'\n',total=0;
  for(const[k,name]of TURNOS){
-  const left=pending(plan.tasks.filter(t=>t.turno===k));total+=left.length;
+  const left=pending(plan.tasks.filter(t=>t.turno===k&&activa(t)));total+=left.length;
   const groups={};left.forEach(t=>(groups[apartado(t)]??=[]).push(t));
   const d=h('details',{className:'row',open:open==='r'+k},h('summary',{textContent:name+': '+(left.length?left.length+' pendientes':'todo hecho ✓'),style:'width:100%;font-weight:600;padding:6px'}));
   d.ontoggle=()=>{if(d.open)open='r'+k;else if(open==='r'+k)open=null};
@@ -323,7 +338,8 @@ function watch(path,apply){
  if(!db){apply(local.get(path));return()=>{}}
  return db.doc(path).onSnapshot(s=>{apply(s.exists?clone(s.data()):null);msg='Sincronizado';refresh();status()},()=>{msg='Sin conexión. Reintentando…';status()});
 }
-function watchDay(){day=key();dia={};unsub&&unsub();unsub=watch('dias/'+day,x=>{dia=x||{}})}
+let ayer={},unsubA=null;
+function watchDay(){day=key();dia={};unsub&&unsub();unsub=watch('dias/'+day,x=>{dia=x||{}});ayer={};unsubA&&unsubA();unsubA=watch('dias/'+ayerKey(),x=>{ayer=x||{}})}
 async function start(){
  if(SUPA_URL&&SUPA_KEY){
   const codigo=local.get('codigo');
