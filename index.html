@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Voltereta Kioto">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>:root{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>Producción de Cocina</title>
+<style>
+/* una columna, pensada para el móvil en cocina: hoja de pase con franjas horarias */
+:root{--bg:#eef1f0;--card:#fff;--fg:#14201d;--mut:#586a65;--line:#d3dcd9;--acc:#0f6b5c;--on:#fff;--now:#ffe7a3;--nowfg:#4a3600;--bad:#a3261b;
+--disp:'Barlow Condensed','Arial Narrow',sans-serif;--body:'Barlow',system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1514;--card:#19221f;--fg:#e8efed;--mut:#9aaca7;--line:#2c3a36;--acc:#4fc2a9;--on:#06211b;--now:#5a470c;--nowfg:#ffe9ac;--bad:#ff8b7e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1514;--card:#19221f;--fg:#e8efed;--mut:#9aaca7;--line:#2c3a36;--acc:#4fc2a9;--on:#06211b;--now:#5a470c;--nowfg:#ffe9ac;--bad:#ff8b7e;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:17px/1.35 var(--body)}
+main{max-width:620px;margin:auto;padding-block:18px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:14px}
+h1{font:700 34px/1 var(--disp);margin:0;}
+h1::first-letter{text-transform:uppercase}
+h2{font:700 24px var(--disp);margin:6px 0 0}
+.mut{color:var(--mut);font-size:15px;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px 14px;min-height:44px}
+button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.slot{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.slot h3{margin:0;padding:8px 14px;font:700 22px var(--disp);font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.slot.now h3{background:var(--now);color:var(--nowfg)}.slot.late h3{color:var(--bad)}
+.item{display:flex;gap:14px;align-items:center;padding:14px;min-height:56px}
+.item+.item{border-top:1px solid var(--line)}
+.item input{width:28px;height:28px;accent-color:var(--acc);flex:none}
+.item span{flex:1;min-width:0;overflow-wrap:anywhere}
+.item input:checked+span{text-decoration:line-through;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+label.f{display:grid;gap:3px;font-size:13px;color:var(--mut);flex:1 1 90px;min-width:0}
+label.f.w{flex-basis:100%}
+input[type=text],input[type=time],input[type=number]{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;color:var(--fg);font-size:17px;min-height:42px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.big{font:700 28px var(--disp);font-variant-numeric:tabular-nums;white-space:nowrap}
+.del{color:var(--bad)}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.parts button{display:grid;gap:2px;padding:8px;font-variant-numeric:tabular-nums}.parts b{font:700 18px var(--disp);white-space:nowrap}.parts small{font-size:13px}
+.parts .late:not(.on){border-color:var(--bad);color:var(--bad)}.parts .now:not(.on){background:var(--now);color:var(--nowfg)}
+header{background:#1d3461 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' fill='none' stroke='white' stroke-opacity='.17'%3E%3Cg id='w'%3E%3Ccircle cx='20' cy='20' r='19'/%3E%3Ccircle cx='20' cy='20' r='13'/%3E%3Ccircle cx='20' cy='20' r='7'/%3E%3C/g%3E%3Ccircle cx='0' cy='10' r='9'/%3E%3Ccircle cx='40' cy='10' r='9'/%3E%3C/svg%3E");color:#fff;border-radius:16px;padding:18px 16px 20px;border-bottom:6px solid #f26d5b;position:relative;overflow:hidden}
+header::after{content:'🍣';position:absolute;right:12px;bottom:10px;font-size:40px}
+header h1{padding-right:44px}header .mut{color:#dbe4f7;padding-right:52px;margin-top:6px}
+header small{display:block;font:600 13px var(--body);letter-spacing:.14em;text-transform:uppercase;color:#ffb4a8;margin-bottom:6px}
+button{border-radius:14px;box-shadow:0 2px 0 var(--line);font-weight:600}
+button:active{transform:translateY(2px);box-shadow:none}
+.tabs button{display:grid;gap:2px;padding:10px}.tabs i{font:normal 26px/1.1 sans-serif}
+.tabs button:last-child:nth-child(odd){grid-column:1/-1}
+button.on{box-shadow:0 3px 0 #f26d5b}
+.bar{height:14px;border-radius:9px}.bar i{background:linear-gradient(90deg,#f26d5b,#ffb347);border-radius:9px;transition:width .3s}
+.slot,.parts button{border-radius:16px}.slot h3{background:var(--acc);color:var(--on)}.slot.late h3{color:var(--on)}
+.item input{accent-color:#f26d5b}.item:has(input:checked){background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.win{text-align:center;padding:16px;border-radius:16px;background:var(--now);color:var(--nowfg);font:700 24px var(--disp)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.sub{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.sub button{padding:8px 4px;font-size:15px}
+.line{display:flex;align-items:center}.line .item{flex:1;min-width:0}.more{margin-right:8px;padding:6px 12px;box-shadow:none}
+.wrap+.wrap{border-top:1px solid var(--line)}
+.item span small{display:block;font-size:13px;color:var(--mut)}.qty{font-style:normal;font-weight:600;color:var(--acc)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px;align-items:end}
+.skip{opacity:.55}
+.urgbox{border:2px solid var(--bad)}.slot.urgbox h3{background:var(--bad);color:var(--card)}
+textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;box-sizing:border-box}
+:root,:root[data-theme=dark],:root:not([data-theme=light]){--bg:#fff7d6;--card:#fff;--fg:#111;--mut:#3d3a33;--line:#111;--acc:#e60012;--on:#fff;--now:#ffd400;--nowfg:#111;--bad:#e60012;--disp:'Bangers','Barlow Condensed',sans-serif;--body:'Yusei Magic','Zen Kaku Gothic New','Barlow',system-ui,sans-serif;color-scheme:light}
+body{font-weight:400}
+button,.item span{font-weight:400}
+h1,h2,.slot h3,.big,.parts b,.win{letter-spacing:.03em;font-weight:400}
+header{background:#ffd400;color:#111;border:3px solid #111;border-radius:6px;box-shadow:5px 5px 0 #111;padding:16px 14px 20px}
+header::before{content:'';position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg at 72% 50%,#e60012 0 2deg,transparent 2deg 9deg);opacity:.5}
+header>*{position:relative;z-index:1}
+header::after{content:'ドン!';top:10px;bottom:auto;right:12px;font:400 30px/1 'Dela Gothic One',sans-serif;color:#e60012;-webkit-text-stroke:1px #111;transform:rotate(12deg);z-index:2}
+header small{color:#111;letter-spacing:0;text-transform:none;font:700 14px var(--body);margin-bottom:8px}
+header small b{display:inline-block;background:#111;color:#fff;font:400 26px/1.1 var(--disp);letter-spacing:.05em;padding:2px 10px 0;margin-right:6px;transform:rotate(-2deg)}
+header h1{font-size:38px;padding-right:70px}
+header .mut{position:relative;display:inline-block;color:#111;background:#fff;border:3px solid #111;border-radius:50%;padding:5px 16px;margin-top:10px;font-weight:700}
+header .mut::after{content:'';position:absolute;left:20px;bottom:-12px;border:7px solid transparent;border-top:9px solid #111}
+button{border:3px solid #111;border-radius:4px;box-shadow:4px 4px 0 #111;background:#fff;font-weight:700}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #111}
+button.on{background:#e60012;color:#fff;border-color:#111;box-shadow:4px 4px 0 #111}
+.slot,.row,.parts button{border:3px solid #111;border-radius:4px;box-shadow:4px 4px 0 #111}
+.slot h3{background:#111;color:#fff;border-bottom:3px solid #111}
+.slot.urgbox h3{background:#e60012;color:#fff}
+.urgbox{border-color:#e60012}
+.item+.item,.wrap+.wrap{border-top:2px solid #111}
+.item input{accent-color:#e60012}
+.item:has(input:checked){background:#fff3c4}
+.item input:checked+span{text-decoration-thickness:3px;text-decoration-color:#e60012}
+.bar{height:18px;border:3px solid #111;border-radius:4px;background:#fff}
+.bar i{border-radius:0;background:repeating-linear-gradient(-45deg,#e60012 0 6px,#ff4d3d 6px 12px)}
+.parts .now:not(.on){background:#ffd400;color:#111}
+.win{border:3px solid #111;border-radius:4px;box-shadow:4px 4px 0 #111;background:#ffd400;color:#111;font-size:28px}
+.more{box-shadow:none;border-width:2px}
+input[type=text],input[type=time],input[type=number],textarea{border:2px solid #111;background:#fff}
+.parts{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.parts b{white-space:normal;overflow-wrap:break-word;line-height:1.05}
+.item input{appearance:none;-webkit-appearance:none;margin:0;width:34px;height:34px;border:3px solid #111;border-radius:50%;background:#fff;display:grid;place-items:center;cursor:pointer}
+.item input:checked{border-color:#e86d97;background:#fff0f5}
+.item input:checked::after{content:'🌸';font-size:24px;line-height:1}
+.item input:disabled{opacity:.4}
+.item input:checked+span{text-decoration:none;color:var(--mut)}
+.wrap:has(.item input:checked){background:#fff3c4}
+.cutw{display:inline-block;position:relative;line-height:1.4}
+.nm{display:block}
+.item input:checked+span .nm{color:#6b6658;transform:translate(7px,-3px) rotate(-1.5deg);-webkit-mask-image:repeating-linear-gradient(to bottom,#000 0 .86em,transparent .86em 1.4em);mask-image:repeating-linear-gradient(to bottom,#000 0 .86em,transparent .86em 1.4em)}
+.item input:checked+span .cutw::before{content:attr(data-t);position:absolute;inset:0;color:#6b6658;transform:translate(-6px,3px) rotate(1deg);-webkit-mask-image:repeating-linear-gradient(to bottom,transparent 0 .86em,#000 .86em 1.4em);mask-image:repeating-linear-gradient(to bottom,transparent 0 .86em,#000 .86em 1.4em)}
+.item input:checked+span .cutw::after{content:'';position:absolute;inset:0 -14px;transform:translateY(-1px);background:repeating-linear-gradient(to bottom,transparent 0 calc(.86em - 2px),rgba(255,255,255,.98) calc(.86em - 1px) calc(.86em + 1px),transparent calc(.86em + 2px) 1.4em);-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 70%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 70%,transparent);filter:drop-shadow(0 0 2px #7cc8ff) drop-shadow(0 0 4px #bfe6ff)}
+.kat{display:none;flex:none;width:72px;height:15px;margin-left:auto;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20130%2026%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27b%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23fff%27/%3E%3Cstop%20offset%3D%27.45%27%20stop-color%3D%27%23cfd6de%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%237d8894%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M2%2015%20Q36%206%2084%208%20L84%2015%20Q40%2014%202%2015Z%27%20fill%3D%27url%28%23b%29%27%20stroke%3D%27%23111%27%20stroke-width%3D%271.6%27%20stroke-linejoin%3D%27round%27/%3E%3Cpath%20d%3D%27M14%2013.2%20Q44%209.6%2082%2011%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.2%27%20opacity%3D%27.9%27/%3E%3Crect%20x%3D%2784%27%20y%3D%274.5%27%20width%3D%275%27%20height%3D%2715%27%20rx%3D%272.5%27%20fill%3D%27%23d4a017%27%20stroke%3D%27%23111%27%20stroke-width%3D%271.4%27/%3E%3Crect%20x%3D%2789%27%20y%3D%279%27%20width%3D%274%27%20height%3D%277%27%20fill%3D%27%23d4a017%27%20stroke%3D%27%23111%27%20stroke-width%3D%271.2%27/%3E%3Crect%20x%3D%2793%27%20y%3D%277.5%27%20width%3D%2734%27%20height%3D%2710%27%20rx%3D%273%27%20fill%3D%27%23111%27/%3E%3Cpath%20d%3D%27M96%208%20L101%2017%20L106%208%20L111%2017%20L116%208%20L121%2017%20L125%209%27%20fill%3D%27none%27%20stroke%3D%27%23e60012%27%20stroke-width%3D%272%27/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(1px 2px 0 rgba(0,0,0,.25))}
+.item input:checked~.kat{display:block}
+.slash .cutw::after{animation:slash .3s ease-out both}
+.slash .nm,.slash .cutw::before{animation:split .35s .2s ease-out both}
+.slash .kat{animation:kat .35s ease-out both}
+@keyframes slash{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes split{from{transform:none}}
+@keyframes kat{from{transform:translateX(-140px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.slash *,.slash .cutw::before,.slash .cutw::after{animation:none!important}}
+.petalo{position:fixed;top:-30px;width:var(--s);height:var(--s);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1C15 5 17 12 10 19C3 12 5 5 10 1Z' fill='%23ffc4d4' stroke='%23ec8fab' stroke-width='.8'/%3E%3Cpath d='M10 4V15' stroke='%23f3a9be' stroke-width='.6'/%3E%3C/svg%3E") center/contain no-repeat;z-index:3;pointer-events:none;opacity:.85;animation:caer var(--t) linear var(--d) infinite}
+@keyframes caer{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(calc(var(--dx)*.4),28vh) rotate(120deg) scaleX(.6)}50%{transform:translate(calc(var(--dx)*.2),56vh) rotate(240deg)}75%{transform:translate(calc(var(--dx)*.8),82vh) rotate(330deg) scaleX(.7)}100%{transform:translate(var(--dx),112vh) rotate(420deg)}}
+@media(prefers-reduced-motion:reduce){.petalo{display:none}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&family=Bangers&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&family=Yusei+Magic&display=swap">
+<main>
+<header><small><b>Voltereta Kioto</b> producción</small><h1 id="fecha">Producción</h1><p class="mut" id="estado">Cargando…</p></header>
+<div id="v"></div>
+</main>
+<script>
+// RELLENAR con los datos de tu proyecto de Supabase (solo la URL y la clave "publishable"; nunca la secreta)
+const SUPA_URL='https://lzgsrpwewcdfpgonuaej.supabase.co';
+const SUPA_KEY='sb_publishable_sW4zMIJJlEZFJ4l2zXkm4A_izSXWoxr';
+const PLAN_INICIAL={"tasks": [{"end": "", "id": "m0", "name": "Llenar de agua y encender baños maría", "start": "", "turno": "m", "zona": "Arranque"}, {"end": "", "id": "m1", "name": "Precalentar horno para atemperar costillas", "start": "", "turno": "m", "zona": "Arranque"}, {"end": "", "id": "m2", "name": "Calentar freidora para chips", "start": "", "turno": "m", "zona": "Arranque"}, {"end": "", "id": "m3", "name": "Atemperar costillas", "start": "", "turno": "m", "zona": "Arranque"}, {"end": "", "id": "m4", "name": "Envolver boniato", "start": "", "turno": "m", "zona": "Arranque"}, {"end": "", "id": "m5", "name": "Lascar boniato", "start": "", "turno": "m", "zona": "Arranque"}, {"end": "", "id": "m6", "name": "Meter boniato al horno", "start": "", "turno": "m", "zona": "Elaboraciones"}, {"end": "", "id": "m7", "name": "Escurrir costillas", "start": "", "turno": "m", "zona": "Elaboraciones"}, {"end": "", "id": "m8", "name": "Hacer boles de tempura (si es necesario)", "start": "", "turno": "m", "zona": "Elaboraciones"}, {"end": "", "id": "m9", "name": "Hacer tempura", "start": "", "turno": "m", "zona": "Elaboraciones"}, {"end": "", "id": "m10", "name": "Poner arroz de sushi (si es necesario)", "start": "", "turno": "m", "zona": "Elaboraciones"}, {"end": "", "id": "m11", "name": "Hacer relleno dorayaki", "start": "", "turno": "m", "zona": "Elaboraciones"}, {"end": "", "id": "m12", "name": "Hacer crema de tarta de queso", "start": "", "turno": "m", "zona": "Elaboraciones"}, {"end": "", "id": "m13", "name": "Triturar cremoso de boniato (si hay boniato del día anterior). Rellenar baño maría con el más antiguo", "start": "", "turno": "m", "zona": "Elaboraciones"}, {"end": "", "id": "m14", "name": "Hacer cremoso de aguacate", "start": "", "turno": "m", "zona": "Uramaki"}, {"end": "", "id": "m15", "name": "Sacar boniato del horno", "start": "", "turno": "m", "zona": "Uramaki"}, {"end": "", "id": "m16", "name": "Escaldar espárragos", "start": "", "turno": "m", "zona": "Uramaki"}, {"end": "", "id": "m17", "name": "Escaldar edamames", "start": "", "turno": "m", "zona": "Uramaki"}, {"end": "", "id": "m18", "name": "Cortar salmón bastones uramaki", "start": "", "turno": "m", "zona": "Uramaki"}, {"end": "", "id": "m19", "name": "Cortar salmón cubrir uramaki", "start": "", "turno": "m", "zona": "Uramaki"}, {"end": "", "id": "m20", "name": "Cortar atún bastones uramaki", "start": "", "turno": "m", "zona": "Uramaki"}, {"end": "", "id": "m21", "name": "Cortar atún cubrir uramaki", "start": "", "turno": "m", "zona": "Uramaki"}, {"end": "", "id": "m22", "name": "Cortar aguacate láminas", "start": "", "turno": "m", "zona": "Uramaki"}, {"end": "", "id": "m23", "name": "Cortar mango láminas", "start": "", "turno": "m", "zona": "Uramaki"}, {"end": "", "id": "m24", "name": "Cortar manzana juliana y poner en tupper con agua y limón", "start": "", "turno": "m", "zona": "Uramaki"}, {"end": "", "id": "m25", "name": "MONTAR FOSO CON LOS INGREDIENTES DE SUSHI", "start": "", "turno": "m", "zona": "Montaje"}, {"end": "", "id": "m26", "name": "Revisar salsas y rellenar biberones", "start": "", "turno": "m", "zona": "Montaje"}, {"end": "", "id": "m27", "name": "Rellenar manga de foie", "start": "", "turno": "m", "zona": "Montaje"}, {"end": "", "id": "m28", "name": "Rellenar mochis", "start": "", "turno": "m", "zona": "Montaje"}, {"end": "", "id": "m29", "name": "Cortar tarta de filipinos (si es necesario)", "start": "", "turno": "m", "zona": "Montaje"}, {"end": "", "id": "m30", "name": "Cortar brioches", "start": "", "turno": "m", "zona": "Montaje"}, {"end": "", "id": "m31", "name": "Hacer wasabi", "start": "", "turno": "m", "zona": "Montaje"}, {"end": "", "id": "m32", "name": "Cortar salmón nigiri", "start": "", "turno": "m", "zona": "Pescado"}, {"end": "", "id": "m33", "name": "Cortar salmón nigiri twist", "start": "", "turno": "m", "zona": "Pescado"}, {"end": "", "id": "m34", "name": "Cortar salmón crunchy", "start": "", "turno": "m", "zona": "Pescado"}, {"end": "", "id": "m35", "name": "Cortar atún nigiri", "start": "", "turno": "m", "zona": "Pescado"}, {"end": "", "id": "m36", "name": "Cortar atún tartar", "start": "", "turno": "m", "zona": "Pescado"}, {"end": "", "id": "m37", "name": "Cortar atún twist", "start": "", "turno": "m", "zona": "Pescado"}, {"end": "", "id": "m38", "name": "Cortar lubina nigiri", "start": "", "turno": "m", "zona": "Pescado"}, {"end": "", "id": "m39", "name": "Cortar lubina uramaki", "start": "", "turno": "m", "zona": "Pescado"}, {"end": "", "id": "m40", "name": "Cortar anguila", "start": "", "turno": "m", "zona": "Pescado"}, {"end": "", "id": "m41", "name": "Hacer manga de steak tartar", "start": "", "turno": "m", "zona": "Pescado"}, {"end": "", "id": "m42", "name": "Hacer nigiri twist salmón", "start": "", "turno": "m", "zona": "Pescado"}, {"end": "", "id": "m43", "name": "Hacer nigiri twist atún", "start": "", "turno": "m", "zona": "Pescado"}, {"end": "", "id": "m44", "name": "Freír chips de boniato", "start": "", "turno": "m", "zona": "Verduras"}, {"end": "", "id": "m45", "name": "Cortar cebollino", "start": "", "turno": "m", "zona": "Verduras"}, {"end": "", "id": "m46", "name": "Cortar cebolla china", "start": "", "turno": "m", "zona": "Verduras"}, {"end": "", "id": "m47", "name": "Cortar pepino", "start": "", "turno": "m", "zona": "Verduras"}, {"end": "", "id": "m48", "name": "Cortar aguacate cubos", "start": "", "turno": "m", "zona": "Verduras"}, {"end": "", "id": "m49", "name": "Lascar verduras de maki", "start": "", "turno": "m", "zona": "Verduras"}, {"end": "", "id": "m50", "name": "Cortar piparra", "start": "", "turno": "m", "zona": "Verduras"}, {"end": "", "id": "m52", "name": "Freír pollo empanado", "start": "", "turno": "m", "zona": "Calientes"}, {"end": "", "id": "m53", "name": "Hacer relleno brioches", "start": "", "turno": "m", "zona": "Calientes"}, {"end": "", "id": "m54", "name": "Freír gambas", "start": "", "turno": "m", "zona": "Calientes"}, {"end": "", "id": "m55", "name": "Rellenar brioches y guardar en tupper adecuado", "start": "", "turno": "m", "zona": "Calientes"}, {"end": "", "id": "m56", "name": "Preparar bandeja de secreto", "start": "", "turno": "m", "zona": "Calientes"}, {"end": "", "id": "m57", "name": "Espesar caldo de costillas", "start": "", "turno": "m", "zona": "Calientes"}, {"end": "", "id": "m58", "name": "Calentar caldo de gyozas", "start": "", "turno": "m", "zona": "Calientes"}, {"end": "", "id": "m59", "name": "Aplastar arroz crunchy", "start": "", "turno": "m", "zona": "Calientes"}, {"end": "", "id": "m60", "name": "Mezclar salmón crunchy", "start": "", "turno": "m", "zona": "Calientes"}, {"end": "", "id": "m61", "name": "Cortar algas", "start": "", "turno": "m", "zona": "Calientes"}, {"end": "", "id": "m62", "name": "Freír alga", "start": "", "turno": "m", "zona": "Calientes"}, {"end": "", "id": "m63", "name": "Hornear pan steak", "start": "", "turno": "m", "zona": "Calientes"}, {"end": "", "id": "m64", "name": "Montar partidas y pasar mise en place", "start": "", "turno": "m", "zona": "Final"}, {"end": "", "id": "m65", "name": "Meter secreto al horno (no antes de las 13:30)", "start": "", "turno": "m", "zona": "Final"}, {"end": "", "id": "m66", "name": "Freír pollo karaage (no antes de las 13:30)", "start": "", "turno": "m", "zona": "Final"}, {"end": "", "id": "t167", "name": "Costillas", "start": "", "turno": "t", "zona": "Horno"}, {"end": "", "id": "t168", "name": "Brioche", "start": "", "turno": "t", "zona": "Horno"}, {"end": "", "id": "t169", "name": "Chips", "start": "", "turno": "t", "zona": "Horno"}, {"end": "", "id": "t170", "name": "Cremoso de coco y boniato", "start": "", "turno": "t", "zona": "Horno"}, {"end": "", "id": "t171", "name": "Edamames", "start": "", "turno": "t", "zona": "Horno"}, {"end": "", "id": "t172", "name": "Verdes (cebollino, cebolleta, cebolla encurtida)", "start": "", "turno": "t", "zona": "Horno"}, {"end": "", "id": "t173", "name": "Caldo de costillas", "start": "", "turno": "t", "zona": "Horno"}, {"end": "", "id": "t174", "name": "Baos", "start": "", "turno": "t", "zona": "Horno"}, {"end": "", "id": "t175", "name": "Shichimi", "start": "", "turno": "t", "zona": "Horno"}, {"end": "", "id": "t176", "name": "Sésamo negro", "start": "", "turno": "t", "zona": "Horno"}, {"end": "", "id": "t177", "name": "Hoisin", "start": "", "turno": "t", "zona": "Horno"}, {"end": "", "id": "t178", "name": "Secreto", "start": "", "turno": "t", "zona": "Horno"}, {"end": "", "id": "t179", "name": "Entraña", "start": "", "turno": "t", "zona": "Horno"}, {"end": "", "id": "t180", "name": "Teriyaki", "start": "", "turno": "t", "zona": "Horno"}, {"end": "", "id": "t182", "name": "Salsa de edamames", "start": "", "turno": "t", "zona": "Horno"}, {"end": "", "id": "t183", "name": "Mayo japo", "start": "", "turno": "t", "zona": "Horno"}, {"end": "", "id": "tcrispy", "name": "Cebolla crispy", "start": "", "turno": "t", "zona": "Horno"}, {"end": "", "id": "t184", "name": "Tempura", "start": "", "turno": "t", "zona": "Freidora"}, {"end": "", "id": "t185", "name": "Caldo de gyoza", "start": "", "turno": "t", "zona": "Freidora"}, {"end": "", "id": "t186", "name": "Boles de tempura", "start": "", "turno": "t", "zona": "Freidora"}, {"end": "", "id": "t187", "name": "Verdes (cebollino, cebolleta, cilantro)", "start": "", "turno": "t", "zona": "Freidora"}, {"end": "", "id": "t188", "name": "Sésamo negro", "start": "", "turno": "t", "zona": "Freidora"}, {"end": "", "id": "t189", "name": "Masago", "start": "", "turno": "t", "zona": "Freidora"}, {"end": "", "id": "t190", "name": "Mayo hoisin", "start": "", "turno": "t", "zona": "Freidora"}, {"end": "", "id": "t191", "name": "Chile dulce", "start": "", "turno": "t", "zona": "Freidora"}, {"end": "", "id": "t192", "name": "Crunchy", "start": "", "turno": "t", "zona": "Freidora"}, {"end": "", "id": "t193", "name": "Salmón crunchy", "start": "", "turno": "t", "zona": "Freidora"}, {"end": "", "id": "t194", "name": "Gambas", "start": "", "turno": "t", "zona": "Frío"}, {"end": "", "id": "t195", "name": "Mangas de atún", "start": "", "turno": "t", "zona": "Frío"}, {"end": "", "id": "t196", "name": "Cremoso de aguacate", "start": "", "turno": "t", "zona": "Frío"}, {"end": "", "id": "t197", "name": "Mayo japo", "start": "", "turno": "t", "zona": "Frío"}, {"end": "", "id": "t198", "name": "Verdes (manzana, cebollino)", "start": "", "turno": "t", "zona": "Frío"}, {"end": "", "id": "t199", "name": "Sésamo negro y blanco", "start": "", "turno": "t", "zona": "Frío"}, {"end": "", "id": "t200", "name": "Teriyaki y soja", "start": "", "turno": "t", "zona": "Frío"}, {"end": "", "id": "t201", "name": "Twist atún y salmón", "start": "", "turno": "t", "zona": "Frío"}, {"end": "", "id": "tsushi1", "name": "Verdes (cebollino, piparra)", "start": "", "turno": "t", "zona": "Sushi"}, {"end": "", "id": "tsushi2", "name": "Uramakis base (dragón, lubina, salmón, atún y vegano)", "start": "", "turno": "t", "zona": "Sushi"}, {"end": "", "id": "tsushi3", "name": "Arroz de tartar", "start": "", "turno": "t", "zona": "Sushi"}, {"end": "", "id": "tsushi4", "name": "Dados de atún", "start": "", "turno": "t", "zona": "Sushi"}, {"end": "", "id": "tsushi5", "name": "Salsas (bovril, salsa de dragón, mayo kimchi, mayo japonesa, sweet chili, unagi, mayo trufada)", "start": "", "turno": "t", "zona": "Sushi"}, {"end": "", "id": "tsushi6", "name": "Foie", "start": "", "turno": "t", "zona": "Sushi"}, {"end": "", "id": "tsushi7", "name": "Algas fritas", "start": "", "turno": "t", "zona": "Sushi"}, {"end": "", "id": "pez0", "name": "Atún dado", "start": "", "turno": "p", "zona": "Pescados"}, {"end": "", "id": "pez1", "name": "Atún nigiri", "start": "", "turno": "p", "zona": "Pescados"}, {"end": "", "id": "pez2", "name": "Salmón crunchy", "start": "", "turno": "p", "zona": "Pescados"}, {"end": "", "id": "pez3", "name": "Salmón nigiri", "start": "", "turno": "p", "zona": "Pescados"}, {"end": "", "id": "pez4", "name": "Lubina nigiri", "start": "", "turno": "p", "zona": "Pescados"}, {"end": "", "id": "pase0", "name": "Tartas", "start": "", "turno": "s", "zona": "Pase"}, {"end": "", "id": "pase1", "name": "Crema de tarta", "start": "", "turno": "s", "zona": "Pase"}, {"end": "", "id": "pase2", "name": "Relleno de dorayaki", "start": "", "turno": "s", "zona": "Pase"}, {"end": "", "id": "pase3", "name": "Micromezclum", "start": "", "turno": "s", "zona": "Pase"}, {"end": "", "id": "pase4", "name": "Hierbabuena", "start": "", "turno": "s", "zona": "Pase"}, {"end": "", "id": "pase5", "name": "Col lombarda", "start": "", "turno": "s", "zona": "Pase"}, {"end": "", "id": "pase6", "name": "Tortitas", "start": "", "turno": "s", "zona": "Pase"}, {"end": "", "id": "pase7", "name": "Mochis rellenos", "start": "", "turno": "s", "zona": "Pase"}, {"end": "", "id": "pase8", "name": "Grosella", "start": "", "turno": "s", "zona": "Pase"}, {"end": "", "id": "paseb0", "name": "Salsas (aliño miel y mostaza, mayo kimchi, teriyaki, mayo dressing)", "start": "", "turno": "s", "zona": "Pase"}, {"end": "", "id": "paseb1", "name": "Sirope de chocolate blanco y negro", "start": "", "turno": "s", "zona": "Pase"}, {"end": "", "id": "paseb2", "name": "Filipinos machacados", "start": "", "turno": "s", "zona": "Pase"}, {"end": "", "id": "paseb3", "name": "Coco rallado y azúcar glas (juntos)", "start": "", "turno": "s", "zona": "Pase"}]};
+function crearDB(codigo){
+ const headers={apikey:SUPA_KEY,'x-codigo':codigo,'Content-Type':'application/json'};
+ if(SUPA_KEY.startsWith('eyJ'))headers.Authorization='Bearer '+SUPA_KEY;
+ const api=async(ruta,opt={})=>{const r=await fetch(SUPA_URL.replace(/\/$/,'')+'/rest/v1/'+ruta,{...opt,headers});if(!r.ok)throw new Error(r.status);const t=await r.text();return t?JSON.parse(t):null};
+ const base={};let pendientes=0,version=0;
+ const leer=async p=>(await api('docs?select=data&path=eq.'+encodeURIComponent(p)))[0]?.data||null;
+ return{leer,entrar:()=>api('rpc/comprobar',{method:'POST',body:'{}'}),doc:p=>({
+  // solo se envía lo que ha cambiado en el día, para que dos móviles no se pisen las casillas
+  async set(data){
+   let envio=data;
+   if(p.startsWith('dias/')){envio={};for(const m in data)for(const id in data[m])if(JSON.stringify(data[m][id])!==JSON.stringify(base[p]?.[m]?.[id]))(envio[m]??={})[id]=data[m][id]}
+   pendientes++;version++;
+   try{await api('rpc/guardar',{method:'POST',body:JSON.stringify({p,d:envio})});base[p]=data}finally{pendientes--}
+  },
+  onSnapshot(next,error){
+   let ultimo,vivo=true,t;
+   const mirar=async()=>{
+    try{const v=version,x=await leer(p);
+     if(vivo&&!pendientes&&v===version){const j=JSON.stringify(x);base[p]=x;if(j!==ultimo){ultimo=j;next({exists:!!x,data:()=>x})}else if(msg.startsWith('Sin conexión')){msg='Sincronizado';status()}}
+    }catch(e){if(vivo)error(e)}
+    if(vivo)t=setTimeout(mirar,5000)};
+   mirar();return()=>{vivo=false;clearTimeout(t)};
+  }})};
+}
+function pedirCodigo(aviso){
+ const i=h('input',{type:'text',id:'codigo',autocapitalize:'off',autocomplete:'off'});
+ const entrar=()=>{local.set('codigo',i.value.trim());start()};
+ i.onkeydown=e=>{if(e.key==='Enter')entrar()};
+ $('estado').textContent=aviso;
+ $('v').replaceChildren(h('div',{className:'row'},h('label',{className:'f w'},'Código del equipo',i),btn('Entrar',entrar)));
+}
+</script>
+<script>
+let cutId=null,plan={tasks:[]},notas={items:[]},pedidos={items:[]},usuarios={items:[]},dia={},elegir=false;
+let view='t',sel={},edit=false,open=null,db=null,day='',unsub=null,msg='Cargando…',draft={},copied='';
+const TURNOS=[['t','Mise en place','🔪'],['p','Pescados','🐟'],['d','Descongelación','🧊']];
+// lista de descongelación: se añade una sola vez a la lista guardada (si luego se borra algo, no vuelve)
+const DESCONG=[['Horno','Baos','2 cajas'],['Horno','Brioche','1 caja'],['Horno','Secreto ibérico','2 bolsas'],['Horno','Costillas','30 bolsas'],['Horno','Hamburguesas','8 unidades'],['Horno','Pan de hamburguesa en partida','4/6 unidades'],['Horno','Salmón porción','5/6 (1 paquete)'],['Freidora','Croquetas','4 cajas'],['Freidora','Pollo empanado','3 cajas'],['Freidora','Entraña deshilachada','4 bolsas'],['Freidora','Entraña a baja temperatura (no sacar viernes ni sábados)','4 bolsas'],['Frío','Aguacate','2 bolsas'],['Frío','Salmón','6 unidades'],['Frío','Foie','2 unidades'],['Sushi','Atún','6/8 lomos'],['Sushi','Anguila','2 bolsas'],['Sushi','Lubina','10 unidades'],['Sushi','Tobiko','2 paquetes']];
+function addDescong(){if(plan.desc)return;DESCONG.forEach(([zona,name,qty],i)=>{const id='dsc'+i;if(!plan.tasks.some(t=>t.id===id))plan.tasks.push({id,turno:'d',zona,name,qty})});plan.desc=1;savePlan()}
+const EXTRA=[['n','📝 Notas'],['r','📋 Resumen']];
+const $=id=>document.getElementById(id);
+// el día de trabajo cambia a las 05:00, para no borrar las casillas a mitad de un cierre
+const TZ='Europe/Madrid';
+const key=()=>{const p={};for(const x of new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()))p[x.type]=x.value;return p.year+'-'+p.month+'-'+p.day};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a)k in e?e[k]=a[k]:e.setAttribute(k,a[k]);e.append(...c);return e};
+const local={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+let yo=local.get('usuario')||'';
+const clone=x=>JSON.parse(JSON.stringify(x));
+let chain=Promise.resolve();
+function save(path,data){
+ const copy=clone(data);
+ if(!db){if(!local.set(path,copy)){msg='No se puede guardar en este navegador.';status()}return}
+ chain=chain.then(()=>db.doc(path).set(copy)).then(()=>{msg='Guardado'},()=>{msg='No se ha podido guardar. Revisa la conexión o tus permisos.'}).then(status);
+}
+function status(){$('estado').textContent=msg}
+const get=(m,id)=>dia[m]?.[id];
+function put(m,id,val){dia={...dia,[m]:{...dia[m],[id]:val}};save('dias/'+day,dia)}
+const savePlan=()=>save('app/plan',plan);
+// se busca la tarea por id en la lista actual, por si se ha recargado mientras se edita
+const setT=(id,k,x)=>{const y=plan.tasks.find(y=>y.id===id);if(y){y[k]=x;savePlan()}};
+function btn(text,fn,cls=''){return h('button',{type:'button',textContent:text,onclick:fn,className:cls})}
+function field(label,value,on,wide,id){const i=h('input',{type:'text',value:value||'',id});i.onchange=()=>on(i.value.trim());return h('label',{className:'f'+(wide?' w':'')},label,i)}
+function delBtn(fn){const b=btn('Borrar',()=>{if(b.dataset.s){fn()}else{b.dataset.s=1;b.textContent='¿Seguro? Pulsa otra vez'}},'del');return b}
+const apartado=t=>t.zona||'Otros';
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const ZEMOS={arranque:'⏰',elaboracion:'🥄',uramaki:'🍣',montaje:'🍱',pescado:'🐟',verdura:'🥬',caliente:'♨️',final:'🏁',horno:'🔥',freidora:'🍳',frio:'❄️',sushi:'🍣',pase:'🍽️'};
+const zn=z=>{const n=norm(z),k=Object.keys(ZEMOS).find(k=>n.startsWith(k));return(k?ZEMOS[k]:'📦')+' '+z};
+const qtyOf=t=>get('qty',t.id)??t.qty??'';
+const isDone=t=>!!get('done',t.id),isSkip=t=>!!get('skip',t.id),isUrg=t=>!!get('urg',t.id);
+const counted=ts=>ts.filter(t=>!isSkip(t));
+const pending=ts=>counted(ts).filter(t=>!isDone(t));
+function copyBtn(label,text,id){
+ const area=h('textarea',{readOnly:true,value:text,rows:8,hidden:true,id:'copia'+id});
+ const b=btn(label,async()=>{try{await navigator.clipboard.writeText(text);b.textContent='Copiado ✓'}catch{area.hidden=false;area.select();b.textContent='Mantén pulsado el texto para copiarlo'}});
+ return h('div',{style:'display:grid;gap:8px'},b,area);
+}
+function row(t,where){
+ const done=isDone(t),skip=isSkip(t),urg=isUrg(t),q=qtyOf(t),by=get('by',t.id);
+ const c=h('input',{type:'checkbox',id:'c'+where+t.id,checked:done,disabled:skip});
+ c.onchange=()=>{sel[view]=apartado(t);dia={...dia,by:{...dia.by,[t.id]:c.checked?{q:yo,h:new Date().toLocaleTimeString('es-ES',{timeZone:TZ,hour:'2-digit',minute:'2-digit'})}:null}};put('done',t.id,c.checked);cutId=c.checked?where+t.id:null;render()};
+ const nm=(urg?'🔥 ':'')+(t.name||'Sin nombre'),text=h('span',{},h('span',{className:'cutw','data-t':nm},h('span',{className:'nm',textContent:nm})));
+ if(q)text.append(h('em',{className:'qty',textContent:' · '+q}));
+ const info=skip?'Hoy no hace falta':done&&by?'Hecho'+(by.q?' por '+by.q:'')+' a las '+by.h:where==='u'?zn(apartado(t)):'';
+ if(info)text.append(h('small',{textContent:info}));
+ const more=btn('⋯',()=>{open=open===where+t.id?null:where+t.id;render()},'more');more.setAttribute('aria-label','Opciones de '+t.name);more.setAttribute('aria-expanded',open===where+t.id);
+ const slash=cutId===where+t.id;if(slash)setTimeout(()=>{if(cutId===where+t.id)cutId=null},700);
+ const w=h('div',{className:'wrap'+(skip?' skip':'')+(slash?' slash':'')},h('div',{className:'line'},h('label',{className:'item'},c,text,h('i',{className:'kat',ariaHidden:'true'})),more));
+ if(open===where+t.id){
+  w.append(h('div',{className:'opts'},
+   btn(urg?'Quitar urgente':'🔥 Urgente',()=>{put('urg',t.id,!urg);if(!urg&&skip)put('skip',t.id,false);open=null;render()}),
+   btn(skip?'Sí hace falta':'🚫 No hace falta',()=>{put('skip',t.id,!skip);if(!skip)put('urg',t.id,false);open=null;render()}),
+   field('Cantidad para hoy (ej.: 5 L)',q,x=>{put('qty',t.id,x);render()},true,'q'+t.id)));
+ }
+ return w;
+}
+function quien(){
+ const pick=n=>{yo=n;local.set('usuario',n);elegir=false;render()};
+ if(yo&&!elegir)return btn('👤 '+yo+' · cambiar',()=>{elegir=true;render()});
+ const box=h('div',{className:'row'},h('b',{textContent:'¿Quién eres?',style:'width:100%'}));
+ usuarios.items.forEach(u=>box.append(btn(u.text,()=>pick(u.text),u.text===yo?'on':'')));
+ const i=h('input',{type:'text',id:'nuevouser',maxLength:20,placeholder:'Nombre',value:draft.user||''});i.oninput=()=>draft.user=i.value;
+ const add=()=>{const n=i.value.trim();if(!n)return;if(!usuarios.items.some(u=>u.text.toLowerCase()===n.toLowerCase())){usuarios.items.push({id:uid(),text:n});save('app/usuarios',usuarios)}draft.user='';pick(n)};
+ i.onkeydown=e=>{if(e.key==='Enter')add()};
+ box.append(h('label',{className:'f w'},'Usuario nuevo',i),btn('Crear usuario',add));
+ const u=usuarios.items.find(u=>u.text===yo);
+ if(u)box.append(delBtnUser(u),btn('Cerrar',()=>{elegir=false;render()}));
+ return box;
+}
+function delBtnUser(u){const b=delBtn(()=>{usuarios.items=usuarios.items.filter(y=>y.id!==u.id);save('app/usuarios',usuarios);yo='';local.set('usuario','');render()});b.textContent='Borrar mi usuario';return b}
+function checklist(v){
+ const mine=plan.tasks.filter(t=>t.turno===view);
+ if(edit){
+  v.append(h('p',{className:'mut',textContent:'La cantidad de aquí es la habitual. La de un día concreto se cambia con el botón ⋯.'}));
+  mine.forEach(t=>v.append(h('div',{className:'row'},field('Producción',t.name,x=>setT(t.id,'name',x),true,'n'+t.id),field('Apartado',t.zona,x=>setT(t.id,'zona',x),false,'z'+t.id),field('Cantidad habitual',t.qty,x=>setT(t.id,'qty',x),false,'h'+t.id),delBtn(()=>{plan.tasks=plan.tasks.filter(y=>y.id!==t.id);savePlan();render()}))));
+  v.append(btn('Añadir producción',()=>{plan.tasks.push({id:uid(),turno:view,zona:mine.at(-1)?.zona||'',name:'',qty:''});savePlan();render()}));return;
+ }
+ v.append(quien());
+ if(notas.items.length)v.append(btn('📝 Hay '+notas.items.length+(notas.items.length>1?' notas':' nota')+' · ver',()=>{view='n';render()}));
+ const real=counted(mine),n=real.filter(isDone).length;
+ v.append(h('p',{className:'mut',textContent:n+' de '+real.length+' hechas'}),h('div',{className:'bar'},h('i',{style:'width:'+(real.length?n/real.length*100:0)+'%'})));
+ if(mine.length&&n===real.length)v.append(h('div',{className:'win',textContent:'🎉 ¡Todo hecho! Buen trabajo'}));
+ const urg=pending(mine).filter(isUrg);
+ if(urg.length)v.append(h('section',{className:'slot urgbox'},h('h3',{textContent:'🔥 Urgente'}),...urg.map(t=>row(t,'u'))));
+ const groups={};mine.forEach(t=>(groups[apartado(t)]??=[]).push(t));
+ const parts=Object.entries(groups),cur=parts.find(([k])=>k===sel[view])||parts.find(([,g])=>pending(g).length)||parts[0];
+ if(!cur){v.append(h('p',{textContent:'No hay producciones. Pulsa "Editar lista" para añadir la primera.'}));return}
+ const[k,g]=cur;
+ if(parts.length>1)v.append(h('div',{className:'parts'},...parts.map(([name,p])=>{const b=btn('',()=>{sel[view]=name;open=null;render()},name===k?'on':''),left=pending(p).length,all=counted(p).length;b.setAttribute('aria-pressed',name===k);b.append(h('b',{textContent:zn(name)}),h('small',{textContent:left?(all-left)+' de '+all:'Hecho ✓'}));return b})));
+ const order=[...g].sort((a,b)=>(isSkip(a)-isSkip(b))||((isUrg(b)&&!isDone(b))-(isUrg(a)&&!isDone(a))));
+ v.append(h('section',{className:'slot'},h('h3',{},h('span',{textContent:zn(k)}),h('span',{textContent:pending(g).length?'':'Hecho'})),...order.map(t=>row(t,'l'))));
+}
+function listaSimple(v,doc,path,titulo,ayuda,placeholder){
+ v.append(h('h2',{textContent:titulo}),h('p',{className:'mut',textContent:ayuda}));
+ const i=h('input',{type:'text',id:'nuevo'+path,placeholder,value:draft[path]||''});i.oninput=()=>draft[path]=i.value;
+ const cur=()=>path==='app/notas'?notas:pedidos;
+ const add=()=>{const x=i.value.trim();if(!x)return;doc=cur();doc.items.push({id:uid(),text:x,q:yo,f:new Date().toLocaleDateString('es-ES',{timeZone:TZ,day:'numeric',month:'short'})});draft[path]='';save(path,doc);render()};
+ i.onkeydown=e=>{if(e.key==='Enter')add()};
+ v.append(h('div',{className:'row'},h('label',{className:'f w'},'Escribe aquí',i),btn('Añadir',add)));
+ if(!doc.items.length){v.append(h('p',{className:'mut',textContent:'No hay nada apuntado.'}));return}
+ v.append(h('section',{className:'slot'},...doc.items.map(it=>h('div',{className:'item wrap'},h('span',{},it.text,h('small',{textContent:[it.q,it.f].filter(Boolean).join(' · ')})),delBtn(()=>{doc=cur();doc.items=doc.items.filter(y=>it.id?y.id!==it.id:y.text!==it.text);save(path,doc);render()})))));
+}
+function quienHizo(v){
+ v.append(h('h2',{textContent:'Quién lo ha hecho hoy'}));
+ const hechas=plan.tasks.filter(isDone),porNombre={};
+ usuarios.items.forEach(u=>porNombre[u.text]=[]);
+ hechas.forEach(t=>(porNombre[get('by',t.id)?.q||'Sin nombre']??=[]).push(t));
+ const lista=Object.entries(porNombre).sort((a,b)=>b[1].length-a[1].length);
+ if(!lista.length){v.append(h('p',{className:'mut',textContent:'Todavía no hay usuarios ni tareas marcadas.'}));return}
+ for(const[nombre,ts]of lista){
+  const id='u'+nombre,titulo=nombre+': '+(ts.length?ts.length+(ts.length>1?' tareas hechas':' tarea hecha'):'ninguna marcada ✗');
+  const d=h('details',{className:'row',open:open===id},h('summary',{textContent:titulo,style:'width:100%;font-weight:600;padding:6px'+(ts.length?'':';color:var(--bad)')}));
+  d.ontoggle=()=>{if(d.open)open=id;else if(open===id)open=null};
+  if(ts.length)d.append(h('ul',{},...ts.map(t=>{const by=get('by',t.id),turno=TURNOS.find(x=>x[0]===t.turno);return h('li',{textContent:t.name+' · '+(turno?turno[1]:'')+(by?' · '+by.h:'')})})));
+  v.append(d);
+ }
+}
+function resumen(v){
+ quienHizo(v);
+ v.append(h('h2',{textContent:'Qué queda sin hacer'}));
+ let text='Pendiente '+$('fecha').textContent+'\n',total=0;
+ for(const[k,name]of TURNOS){
+  const left=pending(plan.tasks.filter(t=>t.turno===k));total+=left.length;
+  const groups={};left.forEach(t=>(groups[apartado(t)]??=[]).push(t));
+  const d=h('details',{className:'row',open:open==='r'+k},h('summary',{textContent:name+': '+(left.length?left.length+' pendientes':'todo hecho ✓'),style:'width:100%;font-weight:600;padding:6px'}));
+  d.ontoggle=()=>{if(d.open)open='r'+k;else if(open==='r'+k)open=null};
+  if(left.length)text+='\n'+name.toUpperCase()+'\n';
+  for(const[z,g]of Object.entries(groups)){
+   const lines=g.map(t=>(isUrg(t)?'🔥 ':'')+t.name+(qtyOf(t)?' · '+qtyOf(t):''));
+   d.append(h('div',{style:'width:100%'},h('b',{textContent:zn(z)}),h('ul',{},...lines.map(l=>h('li',{textContent:l})))));
+   text+=z+':\n'+lines.map(l=>'- '+l).join('\n')+'\n';
+  }
+  v.append(d);
+ }
+ if(total)v.append(copyBtn('Copiar resumen',text,'r'));
+}
+function render(){
+ $('fecha').textContent=new Date().toLocaleDateString('es-ES',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'});status();
+ const v=h('div',{style:'display:grid;gap:12px'});
+ const go=k=>{view=k;edit=false;open=null;render()};
+ v.append(h('div',{className:'tabs',style:'display:grid;grid-template-columns:1fr 1fr;gap:10px'},...TURNOS.map(([k,n,ico])=>{const b=btn('',()=>go(k),view===k?'on':'');b.append(h('i',{textContent:ico,ariaHidden:'true'}),h('span',{textContent:n}));return b})),
+  h('div',{className:'sub'},...EXTRA.map(([k,n])=>btn(n,()=>go(k),view===k?'on':''))));
+ if(view==='n')listaSimple(v,notas,'app/notas','Notas para el siguiente turno','Se quedan hasta que alguien las borre.','Ej.: queda poco salmón');
+ else if(view==='o'){listaSimple(v,pedidos,'app/pedidos','Lista de pedidos','Se queda hasta que la borres.','Ej.: cilantro, 2 manojos');if(pedidos.items.length)v.append(copyBtn('Copiar pedido','Pedido:\n'+pedidos.items.map(i=>'- '+i.text).join('\n'),'o'),delBtn(()=>{pedidos.items=[];save('app/pedidos',pedidos);render()}));if(pedidos.items.length)v.lastChild.textContent='Vaciar lista';}
+ else if(view==='r')resumen(v);
+ else{checklist(v);v.append(btn(edit?'Terminar de editar':'Editar lista',()=>{edit=!edit;open=null;render()},edit?'on':''))}
+ $('v').replaceChildren(v);
+}
+// no redibujar mientras alguien está escribiendo
+const typing=()=>document.activeElement?.matches('input[type=text]');
+const refresh=()=>{if(!edit&&!typing())render()};
+function watch(path,apply){
+ if(!db){apply(local.get(path));return()=>{}}
+ return db.doc(path).onSnapshot(s=>{apply(s.exists?clone(s.data()):null);msg='Sincronizado';refresh();status()},()=>{msg='Sin conexión. Reintentando…';status()});
+}
+function watchDay(){day=key();dia={};unsub&&unsub();unsub=watch('dias/'+day,x=>{dia=x||{}})}
+async function start(){
+ if(SUPA_URL&&SUPA_KEY){
+  const codigo=local.get('codigo');
+  if(!codigo){pedirCodigo('Escribe el código para entrar.');return}
+  db=crearDB(codigo);
+  try{
+   if(await db.entrar()!==true){local.set('codigo','');pedirCodigo('Ese código no es correcto.');return}
+   if(!await db.leer('app/plan'))await db.doc('app/plan').set(PLAN_INICIAL);
+  }catch{pedirCodigo('No se puede conectar. Revisa internet e inténtalo otra vez.');return}
+ }
+ plan=local.get('app/plan')&&!db?local.get('app/plan'):PLAN_INICIAL;
+ msg=db?'Conectando…':'Modo prueba: los cambios se guardan solo en este móvil.';
+ watch('app/plan',x=>{if(x){plan=x;plan.tasks.forEach(t=>{if(t.turno==='s')t.turno='t'});addDescong()}});watch('app/usuarios',x=>{usuarios=x||{items:[]}});watch('app/notas',x=>{notas=x||{items:[]}});watch('app/pedidos',x=>{pedidos=x||{items:[]}});watchDay();render();
+ const tick=()=>{if(key()!==day){watchDay();render()}else refresh()};
+ setInterval(tick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+}
+// pétalos de sakura cayendo
+for(let i=0;i<14;i++){const p=document.createElement('i');p.className='petalo';p.style.cssText=`left:${Math.random()*100}%;--s:${10+Math.random()*9}px;--t:${9+Math.random()*9}s;--d:${-Math.random()*18}s;--dx:${(Math.random()*2-1)*90}px`;document.body.append(p)}
+start();
+</script>
+</body></html>
