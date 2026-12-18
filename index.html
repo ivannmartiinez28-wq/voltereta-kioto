@@ -48,9 +48,6 @@ button{border-radius:14px;box-shadow:0 2px 0 var(--line);font-weight:600}
 button:active{transform:translateY(2px);box-shadow:none}
 .tabs button{display:grid;gap:2px;padding:10px}.tabs i{font:normal 26px/1.1 sans-serif}
 .tabs button:last-child:nth-child(odd){grid-column:1/-1}
-.ayer{background:#fff3c4;border:3px solid #111;border-radius:4px;padding:8px 12px}
-.ayer summary{font:700 18px var(--disp,inherit);cursor:pointer;padding:4px 0}
-.ayer ul{margin:6px 0 2px;padding-left:20px}
 button.on{box-shadow:0 3px 0 #f26d5b}
 .bar{height:14px;border-radius:9px}.bar i{background:linear-gradient(90deg,#f26d5b,#ffb347);border-radius:9px;transition:width .3s}
 .slot,.parts button{border-radius:16px}.slot h3{background:var(--acc);color:var(--on)}.slot.late h3{color:var(--on)}
@@ -174,17 +171,14 @@ function addDescong(){let ch=false;
  // la entraña a baja temperatura no sale los viernes (5) ni sábados (6)
  if(!plan.desc2){const t=plan.tasks.find(t=>t.id==='dsc10');if(t)t.nodias=[5,6];plan.desc2=1;ch=true}
  if(ch)savePlan()}
-// día de la semana (0 domingo … 6 sábado) de una fecha AAAA-MM-DD, y la fecha de ayer
+// día de la semana (0 domingo … 6 sábado) de una fecha AAAA-MM-DD
 const diaSem=k=>new Date(k+'T12:00:00Z').getUTCDay();
-const ayerKey=()=>new Date(Date.parse(key()+'T12:00:00Z')-864e5).toISOString().slice(0,10);
 const activa=(t,k=key())=>!(t.nodias||[]).includes(diaSem(k));
-// lo que quedó sin hacer ayer (solo si ayer se usó la app)
-function quedoAyer(ts){const a=ayer||{},k=ayerKey();if(!a.done||!Object.values(a.done).some(Boolean))return[];return ts.filter(t=>activa(t,k)&&!a.skip?.[t.id]&&!a.done[t.id])}
 const EXTRA=[['n','📝 Notas'],['r','📋 Resumen']];
 const $=id=>document.getElementById(id);
-// el día de trabajo cambia a las 05:00, para no borrar las casillas a mitad de un cierre
+// el día de trabajo cambia a las 05:00 hora de España, para no borrar las casillas a mitad de un cierre
 const TZ='Europe/Madrid';
-const key=()=>{const p={};for(const x of new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()))p[x.type]=x.value;return p.year+'-'+p.month+'-'+p.day};
+const key=()=>{const p={};for(const x of new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(Date.now()-5*36e5)))p[x.type]=x.value;return p.year+'-'+p.month+'-'+p.day};
 const uid=()=>Math.random().toString(36).slice(2,9);
 const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a)k in e?e[k]=a[k]:e.setAttribute(k,a[k]);e.append(...c);return e};
 const local={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
@@ -259,8 +253,6 @@ function checklist(v){
   v.append(btn('Añadir producción',()=>{plan.tasks.push({id:uid(),turno:view,zona:mine.at(-1)?.zona||'',name:'',qty:''});savePlan();render()}));return;
  }
  v.append(quien());
- const qa=quedoAyer(all);
- if(qa.length){const id='ayer'+view,d=h('details',{className:'row ayer',open:open===id},h('summary',{textContent:'⏳ Ayer quedó sin hacer: '+qa.length}),h('ul',{},...qa.map(t=>h('li',{textContent:zn(apartado(t))+' · '+t.name}))));d.ontoggle=()=>{if(d.open)open=id;else if(open===id)open=null};v.append(d)}
  if(notas.items.length)v.append(btn('📝 Hay '+notas.items.length+(notas.items.length>1?' notas':' nota')+' · ver',()=>{view='n';render()}));
  const real=counted(mine),n=real.filter(isDone).length;
  v.append(h('p',{className:'mut',textContent:n+' de '+real.length+' hechas'}),h('div',{className:'bar'},h('i',{style:'width:'+(real.length?n/real.length*100:0)+'%'})));
@@ -320,7 +312,7 @@ function resumen(v){
  if(total)v.append(copyBtn('Copiar resumen',text,'r'));
 }
 function render(){
- $('fecha').textContent=new Date().toLocaleDateString('es-ES',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'});status();
+ $('fecha').textContent=new Date(key()+'T12:00:00Z').toLocaleDateString('es-ES',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'});status();
  const v=h('div',{style:'display:grid;gap:12px'});
  const go=k=>{view=k;edit=false;open=null;render()};
  v.append(h('div',{className:'tabs',style:'display:grid;grid-template-columns:1fr 1fr;gap:10px'},...TURNOS.map(([k,n,ico])=>{const b=btn('',()=>go(k),view===k?'on':'');b.append(h('i',{textContent:ico,ariaHidden:'true'}),h('span',{textContent:n}));return b})),
@@ -338,8 +330,7 @@ function watch(path,apply){
  if(!db){apply(local.get(path));return()=>{}}
  return db.doc(path).onSnapshot(s=>{apply(s.exists?clone(s.data()):null);msg='Sincronizado';refresh();status()},()=>{msg='Sin conexión. Reintentando…';status()});
 }
-let ayer={},unsubA=null;
-function watchDay(){day=key();dia={};unsub&&unsub();unsub=watch('dias/'+day,x=>{dia=x||{}});ayer={};unsubA&&unsubA();unsubA=watch('dias/'+ayerKey(),x=>{ayer=x||{}})}
+function watchDay(){day=key();dia={};unsub&&unsub();unsub=watch('dias/'+day,x=>{dia=x||{}})}
 async function start(){
  if(SUPA_URL&&SUPA_KEY){
   const codigo=local.get('codigo');
