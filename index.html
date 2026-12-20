@@ -172,6 +172,8 @@ function addDescong(){let ch=false;
  if(!plan.desc2){const t=plan.tasks.find(t=>t.id==='dsc10');if(t)t.nodias=[5,6];plan.desc2=1;ch=true}
  // tareas de apoyo: se añaden una sola vez
  if(!plan.apoyo){['Revisar salsas','Cierre general','Revisar descongelación','Revisar arroces','Revisar vinagre de sushi'].forEach((name,i)=>{const id='apo'+i;if(!plan.tasks.some(t=>t.id===id))plan.tasks.push({id,turno:'a',zona:'Apoyo',name,qty:''})});plan.apoyo=1;ch=true}
+ // freidora: mayo hoisin, mayo japo, chile dulce y teriyaki pasan a ser una sola tarea de salsas
+ if(!plan.salsasF){const es=t=>t.turno==='t'&&norm(t.zona).startsWith('freidora')&&['mayo hoisin','mayo japo','chile dulce','teriyaki'].some(n=>norm(t.name).includes(n));const i=plan.tasks.findIndex(es);plan.tasks=plan.tasks.filter(t=>!es(t));if(!plan.tasks.some(t=>t.id==='salsasF'))plan.tasks.splice(i<0?plan.tasks.length:i,0,{id:'salsasF',turno:'t',zona:'Freidora',name:'Salsas (mayo hoisin, mayo japo, chile dulce, teriyaki)',qty:''});plan.salsasF=1;ch=true}
  if(ch)savePlan()}
 // día de la semana (0 domingo … 6 sábado) de una fecha AAAA-MM-DD
 const diaSem=k=>new Date(k+'T12:00:00Z').getUTCDay();
