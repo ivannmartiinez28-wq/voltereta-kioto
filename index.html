@@ -163,13 +163,15 @@ function pedirCodigo(aviso){
 <script>
 let cutId=null,plan={tasks:[]},notas={items:[]},pedidos={items:[]},usuarios={items:[]},dia={},elegir=false;
 let view='t',sel={},edit=false,open=null,db=null,day='',unsub=null,msg='Cargando…',draft={},copied='';
-const TURNOS=[['t','Mise en place','🔪'],['p','Pescados','🐟'],['d','Descongelación','🧊']];
+const TURNOS=[['t','Mise en place','🔪'],['p','Pescados','🐟'],['d','Descongelación','🧊'],['a','Tareas apoyo','🤝']];
 // lista de descongelación: se añade una sola vez a la lista guardada (si luego se borra algo, no vuelve)
 const DESCONG=[['Horno','Baos','2 cajas'],['Horno','Brioche','1 caja'],['Horno','Secreto ibérico','2 bolsas'],['Horno','Costillas','30 bolsas'],['Horno','Hamburguesas','8 unidades'],['Horno','Pan de hamburguesa en partida','4/6 unidades'],['Horno','Salmón porción','5/6 (1 paquete)'],['Freidora','Croquetas','4 cajas'],['Freidora','Pollo empanado','3 cajas'],['Freidora','Entraña deshilachada','4 bolsas'],['Freidora','Entraña a baja temperatura (no sacar viernes ni sábados)','4 bolsas'],['Frío','Aguacate','2 bolsas'],['Frío','Salmón','6 unidades'],['Frío','Foie','2 unidades'],['Sushi','Atún','6/8 lomos'],['Sushi','Anguila','2 bolsas'],['Sushi','Lubina','10 unidades'],['Sushi','Tobiko','2 paquetes']];
 function addDescong(){let ch=false;
  if(!plan.desc){DESCONG.forEach(([zona,name,qty],i)=>{const id='dsc'+i;if(!plan.tasks.some(t=>t.id===id))plan.tasks.push({id,turno:'d',zona,name,qty})});plan.desc=1;ch=true}
  // la entraña a baja temperatura no sale los viernes (5) ni sábados (6)
  if(!plan.desc2){const t=plan.tasks.find(t=>t.id==='dsc10');if(t)t.nodias=[5,6];plan.desc2=1;ch=true}
+ // tareas de apoyo: se añaden una sola vez
+ if(!plan.apoyo){['Revisar salsas','Cierre general','Revisar descongelación','Revisar arroces','Revisar vinagre de sushi'].forEach((name,i)=>{const id='apo'+i;if(!plan.tasks.some(t=>t.id===id))plan.tasks.push({id,turno:'a',zona:'Apoyo',name,qty:''})});plan.apoyo=1;ch=true}
  if(ch)savePlan()}
 // día de la semana (0 domingo … 6 sábado) de una fecha AAAA-MM-DD
 const diaSem=k=>new Date(k+'T12:00:00Z').getUTCDay();
@@ -201,7 +203,7 @@ function field(label,value,on,wide,id){const i=h('input',{type:'text',value:valu
 function delBtn(fn){const b=btn('Borrar',()=>{if(b.dataset.s){fn()}else{b.dataset.s=1;b.textContent='¿Seguro? Pulsa otra vez'}},'del');return b}
 const apartado=t=>t.zona||'Otros';
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-const ZEMOS={arranque:'⏰',elaboracion:'🥄',uramaki:'🍣',montaje:'🍱',pescado:'🐟',verdura:'🥬',caliente:'♨️',final:'🏁',horno:'🔥',freidora:'🍳',frio:'❄️',sushi:'🍣',pase:'🍽️'};
+const ZEMOS={arranque:'⏰',elaboracion:'🥄',uramaki:'🍣',montaje:'🍱',pescado:'🐟',verdura:'🥬',caliente:'♨️',final:'🏁',horno:'🔥',freidora:'🍳',frio:'❄️',sushi:'🍣',pase:'🍽️',apoyo:'🤝'};
 const zn=z=>{const n=norm(z),k=Object.keys(ZEMOS).find(k=>n.startsWith(k));return(k?ZEMOS[k]:'📦')+' '+z};
 const qtyOf=t=>get('qty',t.id)??t.qty??'';
 const isDone=t=>!!get('done',t.id),isSkip=t=>!!get('skip',t.id),isUrg=t=>!!get('urg',t.id);
